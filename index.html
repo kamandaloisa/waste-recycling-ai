@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Rekomendasi Daur Ulang Sampah</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #122033;
+      --muted: #64748b;
+      --line: #d8e0ea;
+      --green: #178a55;
+      --blue: #2563eb;
+      --amber: #b7791f;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      padding: 28px 22px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 40px);
+      letter-spacing: 0;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 22px auto 42px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    button {
+      border: 0;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+
+    button.secondary {
+      background: #e8eef8;
+      color: #1e3a8a;
+    }
+
+    video,
+    canvas,
+    img.preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #edf2f7;
+      display: block;
+    }
+
+    canvas {
+      display: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      min-height: 86px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .recommendation {
+      margin-top: 14px;
+      padding: 14px;
+      border-left: 4px solid var(--green);
+      background: #ecfdf5;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .flow {
+      grid-column: 1 / -1;
+    }
+
+    .flow ol {
+      margin: 0;
+      padding-left: 22px;
+      columns: 2;
+      column-gap: 36px;
+      line-height: 1.7;
+    }
+
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 820px) {
+      main,
+      .result-grid,
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .flow ol {
+        columns: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistem Rekomendasi Daur Ulang Sampah</h1>
+    <p>Menggunakan Artificial Intelligence untuk Mendukung Circular Economy</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Input Gambar Sampah</h2>
+      <div class="controls">
+        <button id="startCamera" type="button">Nyalakan Kamera</button>
+        <button id="capture" class="secondary" type="button">Ambil Foto</button>
+      </div>
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas"></canvas>
+
+      <label for="upload">Upload gambar sampah</label>
+      <input id="upload" type="file" accept="image/*">
+      <img id="preview" class="preview" alt="Preview gambar sampah" hidden>
+    </section>
+
+    <section>
+      <h2>Data dan Hasil Analisis</h2>
+      <label for="condition">Kondisi sampah</label>
+      <select id="condition">
+        <option value="Baik/Bersih">Baik/Bersih</option>
+        <option value="Sedang">Sedang</option>
+        <option value="Rusak/Kotor">Rusak/Kotor</option>
+      </select>
+
+      <label for="weight">Berat sampah (kg)</label>
+      <input id="weight" type="number" min="0.1" step="0.1" value="1">
+
+      <label for="correction">Koreksi jenis sampah</label>
+      <select id="correction">
+        <option value="">Gunakan hasil AI</option>
+        <option>Plastik</option>
+        <option>Kertas</option>
+        <option>Kardus</option>
+        <option>Kaleng/Logam</option>
+        <option>Kaca</option>
+        <option>Organik</option>
+      </select>
+
+      <button id="analyze" type="button">Analisis Sampah</button>
+
+      <div class="result-grid" style="margin-top:16px">
+        <div class="metric">
+          <span>Jenis sampah</span>
+          <strong id="type">-</strong>
+        </div>
+        <div class="metric">
+          <span>Potensi daur ulang</span>
+          <strong id="potential">-</strong>
+        </div>
+        <div class="metric">
+          <span>Nilai ekonomi</span>
+          <strong id="value">-</strong>
+        </div>
+        <div class="metric">
+          <span>Kondisi</span>
+          <strong id="conditionResult">-</strong>
+        </div>
+      </div>
+
+      <div class="recommendation" id="recommendation">
+        Upload atau ambil foto sampah, lalu klik Analisis Sampah.
+      </div>
+      <p class="note">Mode demo ini memakai simulasi klasifikasi AI. Pada versi nyata, bagian klasifikasi dapat diganti dengan model TensorFlow/CNN.</p>
+    </section>
+
+    <section class="flow">
+      <h2>Alur Sistem</h2>
+      <ol>
+        <li>Pengguna upload gambar atau mengambil foto sampah.</li>
+        <li>Gambar diproses oleh sistem.</li>
+        <li>AI mengidentifikasi jenis sampah.</li>
+        <li>Pengguna mengisi kondisi dan berat sampah.</li>
+        <li>Sistem menghitung estimasi nilai ekonomi.</li>
+        <li>Sistem memberi rekomendasi pengolahan.</li>
+        <li>Hasil analisis ditampilkan kepada pengguna.</li>
+        <li>Selesai.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    const database = {
+      "Plastik": {
+        price: 2500,
+        potential: "Tinggi",
+        recommendation: "Dijual ke bank sampah atau didaur ulang menjadi produk plastik baru."
+      },
+      "Kertas": {
+        price: 1500,
+        potential: "Sedang",
+        recommendation: "Dijual ke pengepul atau didaur ulang menjadi kertas daur ulang."
+      },
+      "Kardus": {
+        price: 1800,
+        potential: "Tinggi",
+        recommendation: "Dijual ke bank sampah atau industri daur ulang kardus."
+      },
+      "Kaleng/Logam": {
+        price: 5000,
+        potential: "Tinggi",
+        recommendation: "Dijual karena memiliki nilai ekonomi tinggi untuk industri logam."
+      },
+      "Kaca": {
+        price: 1000,
+        potential: "Sedang",
+        recommendation: "Didaur ulang atau dikumpulkan terpisah agar tidak membahayakan petugas."
+      },
+      "Organik": {
+        price: 500,
+        potential: "Rendah",
+        recommendation: "Diolah menjadi kompos atau bahan biogas."
+      }
+    };
+
+    const multipliers = {
+      "Baik/Bersih": 1,
+      "Sedang": 0.7,
+      "Rusak/Kotor": 0.4
+    };
+
+    const labels = Object.keys(database);
+    let imageSignature = 0;
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const preview = document.getElementById("preview");
+
+    function rupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function classifyDemo(signature) {
+      return labels[Math.abs(signature) % labels.length];
+    }
+
+    async function signatureFromBlob(blob) {
+      const buffer = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      let total = 0;
+      for (let i = 0; i < bytes.length; i += 97) {
+        total = (total + bytes[i] + i) % 100000;
+      }
+      return total;
+    }
+
+    document.getElementById("startCamera").addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+      } catch (error) {
+        alert("Kamera tidak bisa dibuka. Gunakan upload gambar sebagai alternatif.");
+      }
+    });
+
+    document.getElementById("capture").addEventListener("click", async () => {
+      if (!video.srcObject) {
+        alert("Nyalakan kamera terlebih dahulu.");
+        return;
+      }
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(async (blob) => {
+        imageSignature = await signatureFromBlob(blob);
+        preview.src = URL.createObjectURL(blob);
+        preview.hidden = false;
+      }, "image/jpeg");
+    });
+
+    document.getElementById("upload").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      imageSignature = await signatureFromBlob(file);
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+    });
+
+    document.getElementById("analyze").addEventListener("click", () => {
+      if (!imageSignature) {
+        alert("Masukkan gambar sampah terlebih dahulu.");
+        return;
+      }
+
+      const correction = document.getElementById("correction").value;
+      const condition = document.getElementById("condition").value;
+      const weight = Number(document.getElementById("weight").value || 0);
+      const label = correction || classifyDemo(imageSignature);
+      const info = database[label];
+      const value = info.price * weight * multipliers[condition];
+
+      let recommendation = info.recommendation;
+      if (condition === "Rusak/Kotor" && (label === "Kertas" || label === "Kardus")) {
+        recommendation = "Diproses menjadi energi atau kompos campuran karena kualitasnya rendah untuk dijual.";
+      }
+
+      document.getElementById("type").textContent = label;
+      document.getElementById("potential").textContent = info.potential;
+      document.getElementById("value").textContent = rupiah(value);
+      document.getElementById("conditionResult").textContent = condition;
+      document.getElementById("recommendation").textContent = recommendation;
+    });
+  </script>
+</body>
+</html>

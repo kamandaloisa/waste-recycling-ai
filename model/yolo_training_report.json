@@ -1,0 +1,11 @@
+{
+  "model": "YOLOv8n Classification",
+  "active_model": "model/yolo_waste_classifier.pt",
+  "validation_accuracy_top1": 0.8425,
+  "validation_accuracy_top5": 0.995,
+  "epochs_trained": 10,
+  "image_size": 224,
+  "dataset_train_images": 1600,
+  "dataset_val_images": 400,
+  "classes": 12
+}

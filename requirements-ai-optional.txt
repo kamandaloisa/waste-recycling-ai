@@ -1,0 +1,8 @@
+flask
+opencv-python==4.8.1.78
+scikit-learn
+joblib
+pillow
+numpy==1.23.5
+protobuf==3.19.6
+tensorflow==2.10.1

@@ -1,0 +1,10 @@
+tensorflow==2.10.1
+numpy==1.23.5
+protobuf==3.19.6
+streamlit==1.12.2
+altair==4.2.2
+flask
+opencv-python==4.8.1.78
+scikit-learn
+joblib
+pillow
